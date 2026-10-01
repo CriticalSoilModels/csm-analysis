@@ -6,8 +6,8 @@
 ! series gets a fixed colour from the matplotlib tab10 cycle, and the figures write a key such
 ! as "blue: 50 kPa   orange: 100 kPa" as the title of their first panel.
 
-module mod_fm_plot_style
-   use mod_fm_kinds, only: wp
+module mod_csma_plot_style
+   use mod_csma_kinds, only: wp
    use fortplot,     only: figure_t
    implicit none
    private
@@ -85,4 +85,4 @@ contains
       call fig%subplot_set_ylabel(row, col, ylabel)
    end subroutine label_panel
 
-end module mod_fm_plot_style
+end module mod_csma_plot_style

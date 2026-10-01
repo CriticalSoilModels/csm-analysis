@@ -11,16 +11,16 @@
 ! compression is negative. Every plotted quantity is signed, so compression_positive = .true.
 ! flips all of them to the geotechnical convention; only the drawn values change.
 !
-! Legend: a colour key above the left panel instead of a legend (mod_fm_plot_style, Q7).
+! Legend: a colour key above the left panel instead of a legend (mod_csma_plot_style, Q7).
 !
 ! Usage:
 !    type(oedometer_plot_t) :: fig
 !    call fig%add(history%sig, history%eps, label="dense")
 !    call fig%save("output/oedometer.png", status)
 
-module mod_fm_oedometer_plot
-   use mod_fm_kinds,      only: wp
-   use mod_fm_plot_style, only: series_colour, add_to_key, plot_scales, check_history, label_panel
+module mod_csma_oedometer_plot
+   use mod_csma_kinds,      only: wp
+   use mod_csma_plot_style, only: series_colour, add_to_key, plot_scales, check_history, label_panel
    use fortplot,          only: figure_t
    use stdlib_error,      only: state_type, STDLIB_VALUE_ERROR, STDLIB_SUCCESS
    implicit none
@@ -122,4 +122,4 @@ contains
       status = state_type(STDLIB_SUCCESS)
    end subroutine oedometer_plot_save
 
-end module mod_fm_oedometer_plot
+end module mod_csma_oedometer_plot

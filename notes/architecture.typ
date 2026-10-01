@@ -96,8 +96,11 @@ Discussed 2026-09-30.
     independent (F1). The dependency direction is reversed from F8: `element-driver` no longer depends
     on `csm-analysis` (its examples have their own small quad plotter), and `csm-analysis` takes
     `element-driver` as a dev-dependency for its examples (`example/triaxial_mcss.f90`). Package and
-    top-level module renamed (`csm-analysis`, `use csm_analysis`); the internal `fm_` module prefix is
-    kept for now. GitHub repository renamed to `CriticalSoilModels/csm-analysis` and the git remote updated (2026-09-30).], [#resolved],
+    top-level module renamed (`csm-analysis`, `use csm_analysis`); the internal `fm_` module prefix was
+    kept at first (replaced by `csma_`, F14). GitHub repository renamed to `CriticalSoilModels/csm-analysis` and the git remote updated (2026-09-30).], [#resolved],
+  [F14], [*Module prefix `csma_`* (for csm-analysis) replaces `fm_` (for fumat): modules are
+    `mod_csma_...` in `src/csma_*.f90`, test suites `mod_test_csma_...` in `test/test_csma_*.f90`.
+    The top-level module stays `csm_analysis`.], [#resolved],
 )
 
 = `csm-tensors` <sec-invariants>
@@ -190,7 +193,7 @@ the files, not by `history_t`.
 
 = Quad plot <sec-quad>
 
-#resolved In code 2026-09-30: `src/fm_quad_plot.f90`, re-exported by `use csm_analysis`.
+#resolved In code 2026-09-30: `src/csma_quad_plot.f90`, re-exported by `use csm_analysis`.
 
 ```fortran
 type(quad_plot_t) :: fig
@@ -219,7 +222,7 @@ call fig%save("output/triaxial_mcss.png", status)
 - *Legend workaround (Q7).* Each test gets a fixed colour from the matplotlib tab10 cycle, and the
   colour key (`blue: 50 kPa   orange: 100 kPa ...`) is the title of the top-left panel. `suptitle`
   is one line only, and a long key is clipped at the panel width, so labels should be short.
-- *Tests.* 5 in `test/test_fm_quad_plot_suite.f90` (errors, PNG written with default and all
+- *Tests.* 5 in `test/test_csma_quad_plot_suite.f90` (errors, PNG written with default and all
   options). The plots themselves were checked by eye: `example/quad_plot_synthetic.f90` and the
   `element-driver` examples `triaxial_linear_elastic` (matches $q = E epsilon_a$,
   $epsilon_v = (1 - 2 nu) epsilon_a$) and `triaxial_mcss`.
@@ -227,27 +230,27 @@ call fig%save("output/triaxial_mcss.png", status)
 = Proposed module layout <sec-layout>
 
 #proposed Names follow `element-driver` (D14): a `wp` kind, `sig` and `eps` as $(6, n)$ arrays, and a
-`mod_fm_` prefix for modules, like `mod_ed_` there.
+`mod_csma_` prefix for modules, like `mod_ed_` there.
 
 #table(
   columns: (auto, 1fr),
   table.header([*Module*], [*Contents*]),
-  [`mod_fm_quad_plot`], [#resolved The triaxial quad plot (@sec-quad).],
-  [`mod_fm_kinds`], [#resolved `wp` from `csm-tensors`.],
-  [`mod_fm_oedometer_plot`], [#resolved `oedometer_plot_t`: $sigma_v$ vs $epsilon_a$ and $sigma_h$ vs $sigma_v$ side by
+  [`mod_csma_quad_plot`], [#resolved The triaxial quad plot (@sec-quad).],
+  [`mod_csma_kinds`], [#resolved `wp` from `csm-tensors`.],
+  [`mod_csma_oedometer_plot`], [#resolved `oedometer_plot_t`: $sigma_v$ vs $epsilon_a$ and $sigma_h$ vs $sigma_v$ side by
     side, axis 1 vertical, $sigma_h = (sigma_22 + sigma_33)\/2$. All signed, so `compression_positive`
     flips everything. $e$--$log sigma'_v$ needs a void ratio and a log axis; not done.],
-  [`mod_fm_xy_plot`], [#resolved `xy_plot_t`: any curves on one set of axes; the caller computes and
+  [`mod_csma_xy_plot`], [#resolved `xy_plot_t`: any curves on one set of axes; the caller computes and
     scales $x$ and $y$. On a single set of axes `fortplot`'s legend works, so it is used.],
-  [`mod_fm_plot_style`], [#resolved Shared by the figures: tab10 colour cycle, colour key, sign and
+  [`mod_csma_plot_style`], [#resolved Shared by the figures: tab10 colour cycle, colour key, sign and
     strain scaling, shape check, panel labels.],
-  [`mod_fm_compare`], [#deferred Model--data comparison: interpolate the model onto the measured
+  [`mod_csma_compare`], [#deferred Model--data comparison: interpolate the model onto the measured
     abscissa (e.g. axial strain), residual vectors, weights, and normalization per quantity.],
-  [`mod_fm_record`, `mod_fm_csv`, `mod_fm_lab`], [#deferred With the text files (F9).],
+  [`mod_csma_record`, `mod_csma_csv`, `mod_csma_lab`], [#deferred With the text files (F9).],
 )
 
 Invariants come from `csm-tensors` (`mod_invariant_histories`), not from a `csm-analysis` module. `element-driver`'s examples
-then call `mod_fm_plot` instead of carrying their own `p_of`, `q_of`, `eps_v_of` helpers and sign flips.
+then call `mod_csma_plot` instead of carrying their own `p_of`, `q_of`, `eps_v_of` helpers and sign flips.
 
 = Calibration <sec-calib>
 
@@ -267,7 +270,7 @@ end type
 
 The optimizer (e.g. modern-minpack's Levenberg--Marquardt, as planned in
 `Notes/architecture_decisions.md`) sees only `simulator_t`, the measured data, and
-`mod_fm_compare`. An `element-driver` simulator lives in `element-driver` or in the user's program.
+`mod_csma_compare`. An `element-driver` simulator lives in `element-driver` or in the user's program.
 Because `element-driver` has no global state (D11), parameter sets can run in parallel.
 The kind of optimization problem and the candidate optimizers are discussed in @sec-opt.
 
@@ -282,7 +285,7 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   [Q4], [CSV reader (`stdlib_io: loadtxt` or `csv-fortran`). `loadtxt` is numeric only; mapping
     columns by name needs `csv-fortran` or a sidecar (@sec-files).], [#deferred],
   [Q5], [Which lab data first. Karlsruhe fine sand suggested; candidates in @sec-data.], [#open-tag],
-  [Q6], [Where the optimizer lives (F4), once `mod_fm_compare` exists.], [#deferred],
+  [Q6], [Where the optimizer lives (F4), once `mod_csma_compare` exists.], [#deferred],
   [Q7], [*`fortplot` subplot legend.* Checked 2026-09-30 against `lazy-fortran/fortplot` `af5f26e`:
     `figure_t%legend` draws all entries on top of each other in the lower-left corner of the figure
     and ignores `location`; `suptitle` does not break lines; `figure_t` has no text call. Worked
@@ -292,7 +295,7 @@ The kind of optimization problem and the candidate optimizers are discussed in @
     (@sec-files).], [#open-tag],
   [Q10], [*Which model is calibrated first?* Its parameters decide which tests matter (@sec-order).],
     [#open-tag],
-  [Q11], [*Undrained tests (pore pressure) in scope from the start?* Affects `mod_fm_lab` and the
+  [Q11], [*Undrained tests (pore pressure) in scope from the start?* Affects `mod_csma_lab` and the
     residuals (@sec-lab).], [#open-tag],
   [Q12], [*Optimization strategy and libraries.* LM (minpack), BOBYQA (PRIMA), global search
     (differential evolution, `pikaia`); residual abscissa and normalization (@sec-opt).], [#open-tag],
@@ -332,7 +335,7 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   [2], [#resolved *Plots.* Quad plot (@sec-quad), oedometer plot, $x$--$y$ overlay; 11 tests.
     `element-driver` depends on `csm-analysis` (F8), all three of its examples plot with it, and it no longer
     uses `fortplot` directly. Still open: report the legend bug upstream (Q7).],
-  [3], [*Comparison.* `mod_fm_compare`: interpolation and residuals, tested with one
+  [3], [*Comparison.* `mod_csma_compare`: interpolation and residuals, tested with one
     `element-driver` run as synthetic "data". Then decide Q6 and the `simulator_t` interface.],
   [--], [*Deferred.* Text files: CSV, legacy output, lab data, `record_t` readers (F9). Proposed
     order for this and milestone 3 in @sec-order: data set, readers, comparison, optimizer.],
@@ -362,3 +365,5 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   the notes' quad-plot section now says `use csm_analysis`. The name is kept only in F13 and in the
   2026-09-30 review of the old state. GitHub repository renamed to `CriticalSoilModels/csm-analysis`;
   the git remote points there.
+- 2026-09-30: F14: module prefix `fm_` renamed to `csma_` (source and test files, module names,
+  notes). 11 tests pass.

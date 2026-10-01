@@ -5,9 +5,9 @@ program tester
    use testdrive, only: run_testsuite, new_testsuite, testsuite_type, &
       select_suite, run_selected, get_argument, init_color_output
 
-   use mod_test_fm_quad_plot_suite,      only: collect_quad_plot_suite
-   use mod_test_fm_oedometer_plot_suite, only: collect_oedometer_plot_suite
-   use mod_test_fm_xy_plot_suite,        only: collect_xy_plot_suite
+   use mod_test_csma_quad_plot_suite,      only: collect_quad_plot_suite
+   use mod_test_csma_oedometer_plot_suite, only: collect_oedometer_plot_suite
+   use mod_test_csma_xy_plot_suite,        only: collect_xy_plot_suite
    implicit none
    integer :: stat, is
    character(len=:), allocatable :: suite_name, test_name

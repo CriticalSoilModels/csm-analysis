@@ -4,7 +4,7 @@
 #proposed Discussed 2026-09-30, after milestone 2. Nothing in this chapter is agreed yet; it records
 the options so that the decisions (Q4, Q5, Q6, Q9--Q12) can be made later with the context at hand.
 
-The deferred pieces of @ch-arch (file readers F9/F11, `mod_fm_compare`, calibration @sec-calib)
+The deferred pieces of @ch-arch (file readers F9/F11, `mod_csma_compare`, calibration @sec-calib)
 depend on each other in a fixed order: *data, then readers, then comparison, then optimization*.
 The data set chosen first shapes the file format, the metadata, and which residuals matter, so it
 comes first.
@@ -35,7 +35,7 @@ been checked yet.
 
 Lab files are not in `csm-analysis`'s form (F2, F3, F5). A triaxial test gives $sigma_a$, $sigma_r$ (or $q$,
 $p'$), $epsilon_a$, $epsilon_v$, often pore pressure $u$; compression positive; strains often in %
-and stresses in kPa. `mod_fm_lab` would
+and stresses in kPa. `mod_csma_lab` would
 
 - convert units and flip signs to tension positive (F3);
 - fill the Voigt arrays under axisymmetry, axis 1 vertical: $sigma_(22) = sigma_(33) = sigma_r$,
@@ -69,7 +69,7 @@ metadata* (test type, units, sign convention, which column holds which quantity,
 - *stdlib* (already a dependency): `stdlib_stats` (mean, variance, correlation, moments),
   `stdlib_linalg` (least squares, SVD; for sensitivity and covariance at the optimum), sorting,
   strings.
-- *Interpolation* for `mod_fm_compare`: `jacobwilliams/finterp` (linear) or
+- *Interpolation* for `mod_csma_compare`: `jacobwilliams/finterp` (linear) or
   `jacobwilliams/bspline-fortran`.
 - *Optimizers*:
   - `fortran-lang/minpack`: Levenberg--Marquardt, already planned (@sec-calib);
@@ -89,7 +89,7 @@ identification over several tests*. Features of constitutive models that steer t
 - *Several minima, correlated parameters* (e.g. $lambda$ and $N$ trade off). Usual recipe: global
   search (differential evolution or CMA-ES), then local polish, then the Jacobian at the optimum to
   report sensitivity and identifiability.
-- *Residual design, the hard part, in `mod_fm_compare`.*
+- *Residual design, the hard part, in `mod_csma_compare`.*
   - Abscissa: $epsilon_a$ for monotonic tests; arc length or step index for cyclic or non-monotonic
     paths.
   - Normalization per quantity: $q$ in kPa and $epsilon_v$ dimensionless must be made comparable.
@@ -105,9 +105,9 @@ sets can run in parallel (OpenMP), which is an advantage of doing this in Fortra
 
 + Choose one reference data set (Karlsruhe fine sand suggested) and one model to calibrate (Q5,
   Q10).
-+ `mod_fm_lab`, `mod_fm_csv`: CSV plus sidecar into Voigt arrays and initial state; revisit
++ `mod_csma_lab`, `mod_csma_csv`: CSV plus sidecar into Voigt arrays and initial state; revisit
   `record_t` (F11, Q4, Q9).
-+ `mod_fm_compare`: interpolation, residuals, normalization; check by plotting model against data
++ `mod_csma_compare`: interpolation, residuals, normalization; check by plotting model against data
   with the existing figures (milestone 3).
 + `simulator_t`, then LM (minpack) and BOBYQA (PRIMA) on one test, then several tests, then a
   global search (Q6, Q12).

@@ -1,14 +1,14 @@
-module mod_test_fm_oedometer_plot_suite
-   use mod_fm_kinds,          only: wp
-   use mod_fm_oedometer_plot, only: oedometer_plot_t
-   use mod_fm_test_files,     only: delete_if_exists, check_written
+module mod_test_csma_oedometer_plot_suite
+   use mod_csma_kinds,          only: wp
+   use mod_csma_oedometer_plot, only: oedometer_plot_t
+   use mod_csma_test_files,     only: delete_if_exists, check_written
    use stdlib_error,          only: state_type
    use testdrive,             only: new_unittest, unittest_type, error_type, check
    implicit none
    private
    public :: collect_oedometer_plot_suite
 
-   character(len=*), parameter :: PNG = "build/test_fm_oedometer_plot.png"
+   character(len=*), parameter :: PNG = "build/test_csma_oedometer_plot.png"
 
 contains
 
@@ -76,4 +76,4 @@ contains
       call check_written(PNG, status, error)
    end subroutine test_writes_png
 
-end module mod_test_fm_oedometer_plot_suite
+end module mod_test_csma_oedometer_plot_suite

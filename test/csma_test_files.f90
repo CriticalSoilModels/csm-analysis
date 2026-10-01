@@ -1,4 +1,4 @@
-module mod_fm_test_files
+module mod_csma_test_files
    !! File helpers for the figure tests: every figure's save is checked the same way.
    use stdlib_error, only: state_type
    use testdrive,    only: error_type, check
@@ -35,4 +35,4 @@ contains
       call delete_if_exists(path)
    end subroutine check_written
 
-end module mod_fm_test_files
+end module mod_csma_test_files

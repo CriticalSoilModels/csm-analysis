@@ -11,9 +11,9 @@
 !    call fig%add(history%t_total, calc_lode_history(history%sig), label="dense")
 !    call fig%save("output/lode.png", status)
 
-module mod_fm_xy_plot
-   use mod_fm_kinds,      only: wp
-   use mod_fm_plot_style, only: series_colour
+module mod_csma_xy_plot
+   use mod_csma_kinds,      only: wp
+   use mod_csma_plot_style, only: series_colour
    use fortplot,          only: figure_t
    use stdlib_error,      only: state_type, STDLIB_VALUE_ERROR, STDLIB_SUCCESS
    implicit none
@@ -108,4 +108,4 @@ contains
       status = state_type(STDLIB_SUCCESS)
    end subroutine xy_plot_save
 
-end module mod_fm_xy_plot
+end module mod_csma_xy_plot

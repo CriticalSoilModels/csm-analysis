@@ -20,18 +20,18 @@
 ! compression_positive = .true. to plot p, eps_v, and eps_a in the geotechnical convention;
 ! only the drawn values change.
 !
-! Legend: a colour key above the top-left panel instead of a legend (mod_fm_plot_style, Q7).
+! Legend: a colour key above the top-left panel instead of a legend (mod_csma_plot_style, Q7).
 !
 ! Usage:
 !    type(quad_plot_t) :: fig
 !    call fig%add(history%sig, history%eps, label="p0 = 100 kPa")
 !    call fig%save("output/quad.png", status)
 
-module mod_fm_quad_plot
-   use mod_fm_kinds,            only: wp
+module mod_csma_quad_plot
+   use mod_csma_kinds,          only: wp
    use mod_invariant_histories, only: calc_p_history, calc_q_history, calc_eps_vol_history, &
                                       calc_eps_q_history
-   use mod_fm_plot_style,       only: series_colour, add_to_key, plot_scales, check_history, label_panel
+   use mod_csma_plot_style,     only: series_colour, add_to_key, plot_scales, check_history, label_panel
    use fortplot,                only: figure_t
    use stdlib_error,            only: state_type, STDLIB_VALUE_ERROR, STDLIB_SUCCESS
    implicit none
@@ -154,4 +154,4 @@ contains
       status = state_type(STDLIB_SUCCESS)
    end subroutine quad_plot_save
 
-end module mod_fm_quad_plot
+end module mod_csma_quad_plot
