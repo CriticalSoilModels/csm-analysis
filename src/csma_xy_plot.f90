@@ -13,9 +13,9 @@
 
 module mod_csma_xy_plot
    use mod_csma_kinds,      only: wp
-   use mod_csma_plot_style, only: series_colour
-   use fortplot,          only: figure_t
-   use stdlib_error,      only: state_type, STDLIB_VALUE_ERROR, STDLIB_SUCCESS
+   use mod_csma_plot_style, only: series_colour, open_figure, save_figure
+   use fplotlib,          only: plot, legend, set_xlabel => xlabel, set_ylabel => ylabel, set_title => title
+   use stdlib_error,      only: state_type, STDLIB_VALUE_ERROR
    implicit none
    private
    public :: xy_plot_t
@@ -65,12 +65,11 @@ contains
    end subroutine xy_plot_add
 
    subroutine xy_plot_save(self, filename, status)
-      !! Draws the curves and writes the figure (format from the file extension). On a single
-      !! set of axes fortplot's legend works, so labelled curves get a real legend.
+      !! Draws the curves and writes the figure (format from the file extension). Labelled
+      !! curves get a legend.
       class(xy_plot_t), intent(in)  :: self
       character(len=*), intent(in)  :: filename
       type(state_type), intent(out) :: status
-      type(figure_t) :: fig
       integer :: i
       logical :: any_label
 
@@ -87,25 +86,24 @@ contains
          return
       end if
 
-      call fig%initialize(width=self%width, height=self%height)
+      call open_figure(self%width, self%height)
       any_label = .false.
       do i = 1, size(self%series)
          associate (s => self%series(i))
             if (len(s%label) > 0) then
                any_label = .true.
-               call fig%add_plot(s%x, s%y, label=s%label, color=series_colour(i))
+               call plot(s%x, s%y, label=s%label, color=series_colour(i))
             else
-               call fig%add_plot(s%x, s%y, color=series_colour(i))
+               call plot(s%x, s%y, color=series_colour(i))
             end if
          end associate
       end do
-      if (allocated(self%xlabel)) call fig%set_xlabel(self%xlabel)
-      if (allocated(self%ylabel)) call fig%set_ylabel(self%ylabel)
-      if (allocated(self%title))  call fig%set_title(self%title)
-      if (any_label) call fig%legend()
+      if (allocated(self%xlabel)) call set_xlabel(self%xlabel)
+      if (allocated(self%ylabel)) call set_ylabel(self%ylabel)
+      if (allocated(self%title))  call set_title(self%title)
+      if (any_label) call legend()
 
-      call fig%savefig(filename)
-      status = state_type(STDLIB_SUCCESS)
+      call save_figure(filename, WHERE_AT, status)
    end subroutine xy_plot_save
 
 end module mod_csma_xy_plot

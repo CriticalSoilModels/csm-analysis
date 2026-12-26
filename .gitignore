@@ -17,3 +17,6 @@ output/
 text.png
 text.pdf
 test_100.png
+
+# pixi environment
+.pixi/

@@ -22,10 +22,10 @@ it knows which solver produced the data. A material-point history from an FEM or
   [`critical-soil-models`], [Soil constitutive models, solver independent.], [`stdlib`, `csm-tensors`],
   [`csm-analysis`], [Post-processing, plotting, model--data comparison; later sensitivity
     studies and calibration (F13). The library is solver independent (F1).],
-    [`stdlib`, `fortplot`, `csm-tensors`; dev: `element-driver` (examples)],
+    [`stdlib`, `fplotlib`, `csm-tensors`; dev: `element-driver` (examples)],
   [`element-driver`], [Single-element solver. A library with no files or printing (D4). Its examples
     plot with a small quad plotter of their own.],
-    [`critical-soil-models`, `stdlib`, `csm-tensors`; dev: `fortplot`],
+    [`critical-soil-models`, `stdlib`, `csm-tensors`; dev: `fplotlib`],
   [`Incremental_Driver`], [Frozen legacy driver.], [--],
 )
 
@@ -71,7 +71,7 @@ Discussed 2026-09-30.
     effects, and only in the routines named for them. In effect in all the figures (2026-09-30).],
     [#resolved],
   [F7], [Toolchain aligned with `element-driver`: gfortran only (D13), `stdlib` at `../../stdlib`,
-    `fortplot` from `lazy-fortran/fortplot`, `test-drive` for tests, and notes in Typst with the
+    `fplotlib` for plots (since 2026-12-26; before, `fortplot`), `test-drive` for tests, and notes in Typst with the
     compile hook. In effect: `fpm.toml`, `environment.yml` (env `fpm`, shared with
     `critical-soil-models`; typst and jq for the notes hook).], [#resolved],
   [F8], [*Superseded by F13 (2026-09-30).* Was: `csm-analysis` is a regular dependency of `element-driver`, whose
@@ -241,8 +241,8 @@ call fig%save("output/triaxial_mcss.png", status)
     side, axis 1 vertical, $sigma_h = (sigma_22 + sigma_33)\/2$. All signed, so `compression_positive`
     flips everything. $e$--$log sigma'_v$ needs a void ratio and a log axis; not done.],
   [`mod_csma_xy_plot`], [#resolved `xy_plot_t`: any curves on one set of axes; the caller computes and
-    scales $x$ and $y$. On a single set of axes `fortplot`'s legend works, so it is used.],
-  [`mod_csma_plot_style`], [#resolved Shared by the figures: tab10 colour cycle, colour key, sign and
+    scales $x$ and $y$. Labelled curves get a legend.],
+  [`mod_csma_plot_style`], [#resolved Shared by the figures: tab10 colour cycle, opening and saving a figure, shared legend, sign and
     strain scaling, shape check, panel labels.],
   [`mod_csma_compare`], [#deferred Model--data comparison: interpolate the model onto the measured
     abscissa (e.g. axial strain), residual vectors, weights, and normalization per quantity.],
@@ -291,7 +291,8 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   [Q7], [*`fortplot` subplot legend.* Checked 2026-09-30 against `lazy-fortran/fortplot` `af5f26e`:
     `figure_t%legend` draws all entries on top of each other in the lower-left corner of the figure
     and ignores `location`; `suptitle` does not break lines; `figure_t` has no text call. Worked
-    around in `quad_plot_t` (@sec-quad). Reporting upstream is still open.], [#open-tag],
+    around in `quad_plot_t` (@sec-quad). Settled 2026-12-26 by moving to
+    `fplotlib`: the figures have one legend for all panels, below them.], [#resolved],
   [Q8], [*Invariant or triaxial pair in the quad plot?* Invariant pair (F12, 2026-09-30).], [#resolved],
   [Q9], [*Metadata sidecar: JSON or TOML?* Units, sign convention, column map, initial state
     (@sec-files).], [#open-tag],
@@ -373,3 +374,8 @@ The kind of optimization problem and the candidate optimizers are discussed in @
 - 2026-10-02: Karlsruhe sand and kaolin databases checked (access, file format); proposed as the
   data for Q5, matched to the short-term models Mohr--Coulomb softening, Cam Clay, NorSand
   (@sec-data-models). Q10, Q11 updated.
+- 2026-12-26: `fortplot` replaced by `fplotlib` (as in fortMPM, same pinned version). The colour key above
+  the first panel became a real legend (Q7), and `save` now reports a file that cannot be written. The
+  interfaces of the plot types did not change. pixi no longer needs `zlib`. 11 tests pass.
+  `example/triaxial_mcss.f90` stops at increment 166 of the 200 kPa test: the snap-back (element-driver
+  I13), which the elastoplastic tangent does not get past (csm-testing notes).

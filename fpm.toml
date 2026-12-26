@@ -14,7 +14,8 @@ module-naming = false
 stdlib = {path = "../../stdlib"}
 # Invariants and the wp kind, shared with critical-soil-models and element-driver (F10)
 csm-tensors = { path = "../csm-tensors" }
-fortplot = { git = "https://github.com/lazy-fortran/fortplot" }
+# Same version as fortMPM. Pinned: it is version 0.1.0 and its API may change.
+fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "a4a6d6bc1415fd110215155b85c75bf54b32873d" }
 
 [dev-dependencies]
 # Examples only: run element tests to plot (example/triaxial_mcss.f90). The library itself stays

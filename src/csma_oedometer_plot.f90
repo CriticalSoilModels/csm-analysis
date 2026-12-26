@@ -11,7 +11,7 @@
 ! compression is negative. Every plotted quantity is signed, so compression_positive = .true.
 ! flips all of them to the geotechnical convention; only the drawn values change.
 !
-! Legend: a colour key above the left panel instead of a legend (mod_csma_plot_style, Q7).
+! Legend: one for both panels, below them.
 !
 ! Usage:
 !    type(oedometer_plot_t) :: fig
@@ -20,9 +20,10 @@
 
 module mod_csma_oedometer_plot
    use mod_csma_kinds,      only: wp
-   use mod_csma_plot_style, only: series_colour, add_to_key, plot_scales, check_history, label_panel
-   use fortplot,          only: figure_t
-   use stdlib_error,      only: state_type, STDLIB_VALUE_ERROR, STDLIB_SUCCESS
+   use mod_csma_plot_style, only: series_colour, plot_scales, check_history, label_panel, open_panels, &
+                                  add_heading, save_figure
+   use fplotlib,          only: subplot, plot
+   use stdlib_error,      only: state_type, STDLIB_VALUE_ERROR
    implicit none
    private
    public :: oedometer_plot_t
@@ -77,10 +78,9 @@ contains
       class(oedometer_plot_t), intent(in)  :: self
       character(len=*),        intent(in)  :: filename
       type(state_type),        intent(out) :: status
-      type(figure_t) :: fig
       real(wp) :: sign, strain_scale
-      character(len=:), allocatable :: unit, strain_unit, key
-      integer :: i
+      character(len=:), allocatable :: unit, strain_unit
+      integer :: i, n_labels
 
       if (allocated(self%add_error)) then
          status = state_type(WHERE_AT, STDLIB_VALUE_ERROR, self%add_error)
@@ -99,27 +99,30 @@ contains
       unit = "kPa"
       if (allocated(self%stress_unit)) unit = self%stress_unit
 
-      call fig%initialize(width=self%width, height=self%height)
-      call fig%subplots(1, 2)
-      key = ""
+      call open_panels(self%width, self%height, 1, 2)
+
+      ! Only the curves of the first panel have labels, for the shared legend
+      call subplot(1, 2, 1)
       do i = 1, size(self%series)
          associate (s => self%series(i))
-            call add_to_key(key, i, s%label)
-            call fig%subplot_plot(1, 1, sign*strain_scale*s%eps_a, sign*s%sig_v, color=series_colour(i))
-            call fig%subplot_plot(1, 2, sign*s%sig_v, sign*s%sig_h,             color=series_colour(i))
+            if (len(s%label) > 0) then
+               call plot(sign*strain_scale*s%eps_a, sign*s%sig_v, color=series_colour(i), label=s%label)
+            else
+               call plot(sign*strain_scale*s%eps_a, sign*s%sig_v, color=series_colour(i))
+            end if
          end associate
       end do
+      call label_panel("axial strain $\epsilon_a$ "//strain_unit, "vertical stress $\sigma_v$ ["//unit//"]")
 
-      call label_panel(fig, 1, 1, "axial strain $\epsilon_a$ "//strain_unit, &
-                       "vertical stress $\sigma_v$ ["//unit//"]")
-      call label_panel(fig, 1, 2, "vertical stress $\sigma_v$ ["//unit//"]", &
-                       "horizontal stress $\sigma_h$ ["//unit//"]")
-      ! fortplot's suptitle is a single line, so the key goes above the first panel.
-      if (allocated(self%title)) call fig%suptitle(self%title)
-      if (len(key) > 0) call fig%subplot_set_title(1, 1, key)
+      call subplot(1, 2, 2)
+      do i = 1, size(self%series)
+         call plot(sign*self%series(i)%sig_v, sign*self%series(i)%sig_h, color=series_colour(i))
+      end do
+      call label_panel("vertical stress $\sigma_v$ ["//unit//"]", "horizontal stress $\sigma_h$ ["//unit//"]")
 
-      call fig%savefig(filename)
-      status = state_type(STDLIB_SUCCESS)
+      n_labels = count([(len(self%series(i)%label) > 0, i = 1, size(self%series))])
+      call add_heading(self%title, n_labels)
+      call save_figure(filename, WHERE_AT, status)
    end subroutine oedometer_plot_save
 
 end module mod_csma_oedometer_plot

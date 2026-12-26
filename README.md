@@ -36,24 +36,17 @@ Design decisions, open questions, and the change log are in `notes/csm_analysis.
 ## Building
 
 csm-analysis is built with the [Fortran Package Manager (fpm)](https://github.com/fortran-lang/fpm)
-and gfortran. Install conda ([Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install)),
-then create the environment shared with critical-soil-models:
-
-```bash
-conda env create --file=environment.yml
-conda activate fpm
-```
+and gfortran. [pixi](https://pixi.sh) installs both.
 
 Dependencies (see `fpm.toml`): `stdlib` checked out at `../../stdlib`, `csm-tensors` at
-`../csm-tensors`, and `fortplot` from GitHub.
+`../csm-tensors`, and `fplotlib` from GitHub.
 
 ```
-fpm build                                   # debug build
-fpm test                                    # run the tests
-fpm run --example quad_plot_synthetic       # writes output/quad_plot_synthetic*.png
-fpm run --example oedometer_plot_synthetic  # writes output/oedometer_*synthetic.png
-typst compile --root . notes/csm_analysis.typ      # the developer notes
-ford fpm.toml                               # API documentation (not published yet)
+pixi run test                             # run the tests
+pixi run example quad_plot_synthetic      # writes output/quad_plot_synthetic*.png
+pixi run example oedometer_plot_synthetic # writes output/oedometer_*synthetic.png
+pixi run notes                            # the developer notes
+pixi run docs                             # API documentation (not published yet)
 ```
 
 ## License

@@ -1,0 +1,30 @@
+# The environment to build and run csm-analysis. Install pixi (https://pixi.sh), then:
+#
+#   pixi run test                    every test
+#   pixi run example triaxial_mcss   one of the programs in example/
+#   pixi run notes                   notes/csm_analysis.pdf
+#   pixi run docs                    API documentation, in build/doc
+#   pixi shell                       a shell with all of it, to use fpm directly; leave with: exit
+
+[workspace]
+name = "csm-analysis"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+fpm = "0.14.*"
+gfortran = "15.2.*"
+gcc = "15.2.*"
+typst = "*"                 # notes
+fortls = "*"
+ford = "*"
+graphviz = "*"
+
+[activation.env]
+FPM_FC = "gfortran"
+
+[tasks]
+test = "fpm test"
+example = { cmd = "fpm run --example {{ name }}", args = ["name"] }
+notes = "typst compile --root . notes/csm_analysis.typ"
+docs = "ford fpm.toml"

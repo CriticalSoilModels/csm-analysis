@@ -1,7 +1,7 @@
 # csm-analysis
 
 Modern Fortran library to plot and analyze constitutive-model results (element tests, FEM, MPM): plots, data comparison, and later sensitivity studies and calibration. Build and
-test with `fpm build` / `fpm test` in the conda env `fpm` (see README.md).
+test with `pixi run fpm build` / `pixi run test` (see README.md).
 
 ## Keep the developer notes up to date
 

@@ -20,7 +20,7 @@
 ! compression_positive = .true. to plot p, eps_v, and eps_a in the geotechnical convention;
 ! only the drawn values change.
 !
-! Legend: a colour key above the top-left panel instead of a legend (mod_csma_plot_style, Q7).
+! Legend: one for all panels, below them.
 !
 ! Usage:
 !    type(quad_plot_t) :: fig
@@ -31,9 +31,10 @@ module mod_csma_quad_plot
    use mod_csma_kinds,          only: wp
    use mod_invariant_histories, only: calc_p_history, calc_q_history, calc_eps_vol_history, &
                                       calc_eps_q_history
-   use mod_csma_plot_style,     only: series_colour, add_to_key, plot_scales, check_history, label_panel
-   use fortplot,                only: figure_t
-   use stdlib_error,            only: state_type, STDLIB_VALUE_ERROR, STDLIB_SUCCESS
+   use mod_csma_plot_style,     only: series_colour, plot_scales, check_history, label_panel, open_panels, &
+                                      add_heading, save_figure
+   use fplotlib,                only: subplot, plot
+   use stdlib_error,            only: state_type, STDLIB_VALUE_ERROR
    implicit none
    private
    public :: quad_plot_t
@@ -91,11 +92,10 @@ contains
       class(quad_plot_t), intent(in)  :: self
       character(len=*),   intent(in)  :: filename
       type(state_type),   intent(out) :: status
-      type(figure_t) :: fig
       real(wp) :: sign, strain_scale
       real(wp), allocatable :: x_shear(:)
-      character(len=:), allocatable :: unit, strain_unit, shear_label, eps_v_label, p_label, q_label, key
-      integer :: i
+      character(len=:), allocatable :: unit, strain_unit, shear_label, eps_v_label, p_label, q_label
+      integer :: i, panel, n_labels
 
       if (allocated(self%add_error)) then
          status = state_type(WHERE_AT, STDLIB_VALUE_ERROR, self%add_error)
@@ -123,35 +123,44 @@ contains
       p_label     = "mean stress p ["//unit//"]"
       q_label     = "deviator stress q ["//unit//"]"
 
-      call fig%initialize(width=self%width, height=self%height)
-      call fig%subplots(2, 2)
-      key = ""
-      do i = 1, size(self%series)
-         associate (s => self%series(i))
-            call add_to_key(key, i, s%label)
-            ! q and eps_q are magnitudes: never flipped.
-            if (self%use_axial_strain) then
-               x_shear = sign*strain_scale*s%eps_a
-            else
-               x_shear = strain_scale*s%eps_q
-            end if
-            call fig%subplot_plot(1, 1, x_shear,  s%q,                      color=series_colour(i))
-            call fig%subplot_plot(1, 2, sign*s%p, s%q,                      color=series_colour(i))
-            call fig%subplot_plot(2, 1, x_shear,  sign*strain_scale*s%eps_v, color=series_colour(i))
-            call fig%subplot_plot(2, 2, sign*s%p, sign*strain_scale*s%eps_v, color=series_colour(i))
-         end associate
+      call open_panels(self%width, self%height, 2, 2)
+      do panel = 1, 4
+         call subplot(2, 2, panel)
+         do i = 1, size(self%series)
+            associate (s => self%series(i))
+               ! q and eps_q are magnitudes: never flipped.
+               if (self%use_axial_strain) then
+                  x_shear = sign*strain_scale*s%eps_a
+               else
+                  x_shear = strain_scale*s%eps_q
+               end if
+               select case (panel)
+               case (1)   ! the only panel whose curves have labels, for the shared legend
+                  if (len(s%label) > 0) then
+                     call plot(x_shear, s%q, color=series_colour(i), label=s%label)
+                  else
+                     call plot(x_shear, s%q, color=series_colour(i))
+                  end if
+               case (2)
+                  call plot(sign*s%p, s%q, color=series_colour(i))
+               case (3)
+                  call plot(x_shear, sign*strain_scale*s%eps_v, color=series_colour(i))
+               case (4)
+                  call plot(sign*s%p, sign*strain_scale*s%eps_v, color=series_colour(i))
+               end select
+            end associate
+         end do
+         select case (panel)
+         case (1); call label_panel(shear_label, q_label)
+         case (2); call label_panel(p_label,     q_label)
+         case (3); call label_panel(shear_label, eps_v_label)
+         case (4); call label_panel(p_label,     eps_v_label)
+         end select
       end do
 
-      call label_panel(fig, 1, 1, shear_label, q_label)
-      call label_panel(fig, 1, 2, p_label,     q_label)
-      call label_panel(fig, 2, 1, shear_label, eps_v_label)
-      call label_panel(fig, 2, 2, p_label,     eps_v_label)
-      ! fortplot's suptitle is a single line, so the key goes above the first panel.
-      if (allocated(self%title)) call fig%suptitle(self%title)
-      if (len(key) > 0) call fig%subplot_set_title(1, 1, key)
-
-      call fig%savefig(filename)
-      status = state_type(STDLIB_SUCCESS)
+      n_labels = count([(len(self%series(i)%label) > 0, i = 1, size(self%series))])
+      call add_heading(self%title, n_labels)
+      call save_figure(filename, WHERE_AT, status)
    end subroutine quad_plot_save
 
 end module mod_csma_quad_plot
