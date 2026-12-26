@@ -31,6 +31,46 @@ been checked yet.
     now; useful as references when designing our own metadata (@sec-files).],
 )
 
+== Matching data to the first models (2026-10-02) <sec-data-models>
+
+#proposed The short-term models are Mohr--Coulomb with softening, Modified Cam Clay, and NorSand
+(Q10). They need two materials: a sand over a range of densities (NorSand, Mohr--Coulomb softening)
+and a reconstituted clay at several OCRs (Cam Clay). Suggestion: the two *Karlsruhe databases of
+Wichtmann and Triantafyllidis*, the sand (2016) and the kaolin (2018), from the same lab with the same file layout.
+
+Checked 2026-10-02 by downloading `TMD1-5.zip` and `M02+M10-M12.zip`:
+
+- *Access.* Each test series downloads as a zip, without login, from `torsten-wichtmann.de`
+  (`KFSDB.htm`, `database-kaolin.htm`). The full packages on `soilmodels.com` need an account. The
+  two papers are linked as PDFs from the same pages. A license is not stated on those pages (not
+  checked further).
+- *Format.* One `.dat` file per test: whitespace or tab separated, CRLF line ends, one line of
+  column names, one line of units, one blank line, then numbers. Compression positive, strains in %,
+  stresses in kPa. Readable with `loadtxt` after skipping three rows (CRLF handling not checked).
+  The column sets differ between test types: drained sand gives $epsilon_1$, $epsilon_v$, $epsilon_3$,
+  $epsilon_q$, $e$ (labelled `[%]`, but it is the void ratio), $q$, $p'$, $eta$. Undrained kaolin gives $epsilon_1$, $u$,
+  $sigma_3$, $sigma'_3$, $sigma_1$, $sigma'_1$, $p'$, $q$. So the sidecar column map (Q9) is needed.
+
+#table(
+  columns: (auto, auto, 1fr),
+  table.header([*Model*], [*Series*], [*Why*]),
+  [NorSand], [sand TMD1--25, TMU, OE, ISO], [Drained triaxial in five density groups,
+    $I_(D 0) = 0.15$--$0.95$, so a range of state parameters; undrained tests on loose samples for
+    static liquefaction; void ratio given in each line, for $psi$.],
+  [Mohr--Coulomb + softening], [sand TMD (dense groups)], [Dense samples peak and then
+    soften to critical state; loose ones do not, which tests the softening law.],
+  [Modified Cam Clay], [kaolin M1--M15], [Undrained monotonic: $p_0$ varied (M1--M5), OCR varied
+    (M2, M10--M12), rate (M6--M9). No drained monotonic clay tests in the listing, so Cam Clay is
+    calibrated on undrained paths; the oedometric kaolin tests in the paper are not in the per-test
+    listing (not checked whether they are in the full package).],
+)
+
+Consequences: Cam Clay on kaolin needs undrained driving in `element-driver` and $u$ in
+`mod_csma_lab`, so Q11 would become "yes" once the clay model is calibrated. Starting with the
+sand drained tests (NorSand or Mohr--Coulomb) postpones that. Rejected for now: LEAP Ottawa F-65
+(a format for each lab), Verdugo and Ishihara (digitized). Jefferies and Been's NorSand data sets
+(Erksak, Ticino) would be a NorSand check, but no download was found (not checked further).
+
 = From lab data to `sig(6, n)` and `eps(6, n)` <sec-lab>
 
 Lab files are not in `csm-analysis`'s form (F2, F3, F5). A triaxial test gives $sigma_a$, $sigma_r$ (or $q$,

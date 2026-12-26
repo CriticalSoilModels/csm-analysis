@@ -284,7 +284,9 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   [Q3], [Shared invariants library? `csm-tensors` (F10).], [#resolved],
   [Q4], [CSV reader (`stdlib_io: loadtxt` or `csv-fortran`). `loadtxt` is numeric only; mapping
     columns by name needs `csv-fortran` or a sidecar (@sec-files).], [#deferred],
-  [Q5], [Which lab data first. Karlsruhe fine sand suggested; candidates in @sec-data.], [#open-tag],
+  [Q5], [Which lab data first. Proposed 2026-10-02: Karlsruhe fine sand (NorSand, Mohr--Coulomb
+    softening) and Karlsruhe kaolin (Cam Clay), same lab and file layout (@sec-data-models).],
+    [#proposed],
   [Q6], [Where the optimizer lives (F4), once `mod_csma_compare` exists.], [#deferred],
   [Q7], [*`fortplot` subplot legend.* Checked 2026-09-30 against `lazy-fortran/fortplot` `af5f26e`:
     `figure_t%legend` draws all entries on top of each other in the lower-left corner of the figure
@@ -293,10 +295,11 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   [Q8], [*Invariant or triaxial pair in the quad plot?* Invariant pair (F12, 2026-09-30).], [#resolved],
   [Q9], [*Metadata sidecar: JSON or TOML?* Units, sign convention, column map, initial state
     (@sec-files).], [#open-tag],
-  [Q10], [*Which model is calibrated first?* Its parameters decide which tests matter (@sec-order).],
+  [Q10], [*Which model is calibrated first?* Short-term models: Mohr--Coulomb with softening,
+    Modified Cam Clay, NorSand (2026-10-02). Which comes first is open (@sec-data-models).],
     [#open-tag],
   [Q11], [*Undrained tests (pore pressure) in scope from the start?* Affects `mod_csma_lab` and the
-    residuals (@sec-lab).], [#open-tag],
+    residuals (@sec-lab). Needed for Cam Clay on the kaolin data (@sec-data-models).], [#open-tag],
   [Q12], [*Optimization strategy and libraries.* LM (minpack), BOBYQA (PRIMA), global search
     (differential evolution, `pikaia`); residual abscissa and normalization (@sec-opt).], [#open-tag],
 )
@@ -367,3 +370,6 @@ The kind of optimization problem and the candidate optimizers are discussed in @
   the git remote points there.
 - 2026-09-30: F14: module prefix `fm_` renamed to `csma_` (source and test files, module names,
   notes). 11 tests pass.
+- 2026-10-02: Karlsruhe sand and kaolin databases checked (access, file format); proposed as the
+  data for Q5, matched to the short-term models Mohr--Coulomb softening, Cam Clay, NorSand
+  (@sec-data-models). Q10, Q11 updated.

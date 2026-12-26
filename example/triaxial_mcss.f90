@@ -64,7 +64,7 @@ contains
    end subroutine run_test
 
    function make_mcss() result(mcss)
-      !! MCSS at peak state with zero plastic strain.
+      !! MCSS parameters; ed_csm_model starts at peak state with zero plastic strain.
       type(mcss_model_t) :: mcss
 
       mcss%params%G         = 10000.0_wp          ! shear modulus [kPa]
@@ -77,12 +77,6 @@ contains
       mcss%params%psi_res   = 0.0_wp
       mcss%params%factor    = 100.0_wp            ! softening rate
       mcss%params%as_params = DEFAULT_AS_PARAMS   ! Abbo-Sloan rounding
-
-      mcss%state%c        = mcss%params%c_peak
-      mcss%state%phi      = mcss%params%phi_peak
-      mcss%state%psi      = mcss%params%psi_peak
-      mcss%state%eps_p    = 0.0_wp
-      mcss%state%eps_p_eq = 0.0_wp
 
       mcss%yield_tol    = 1.0e-8_wp
       mcss%max_substeps = 0
